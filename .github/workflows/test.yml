@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push makes the running tests of the same branch obsolete
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -23,23 +28,37 @@ jobs:
           - {os: ubuntu-latest, python-version: "3.11", resolution: lowest-direct}
     env:
       UV_RESOLUTION: ${{ matrix.resolution || 'highest' }}
+      UV_CACHE_DIR: ${{ github.workspace }}/.uv-cache
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
-        run: |
-          pip install uv==0.13.7
-          uv sync ${{ matrix.resolution && '--upgrade' || '--locked' }}
-      - name: Lint
-        run: |
-          uv run --no-sync ruff check
-          uv run --no-sync ruff format --check
+      - name: Cache uv downloads
+        uses: actions/cache@v6
+        with:
+          path: .uv-cache
+          key: uv-${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-${{ hashFiles('uv.lock') }}
+      - name: Get the Rust version
+        run: echo "RUST_VERSION=$(rustc --version | cut -d ' ' -f 2)" >> "$GITHUB_ENV"
+        shell: bash
+      - name: Cache the TinyASR library
+        uses: actions/cache@v6
+        with:
+          path: packages/tinyasr-kit/native
+          key: native-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('packages/tinyasr-kit/hatch_build.py') }}
       - name: Cache models
         uses: actions/cache@v6
         with:
           path: ~/.cache/tinyasr
           key: models-${{ runner.os }}-${{ hashFiles('packages/tinyasr-kit/src/tinyasr_kit/models.json', 'packages/tinyasr-speakers/src/tinyasr_speakers/diarizer.py') }}
+      - name: Install dependencies
+        run: |
+          pip install uv==0.13.7
+          uv sync ${{ matrix.resolution && '--upgrade' || '--locked' }} --reinstall-package tinyasr-kit
+      - name: Lint
+        run: |
+          uv run --no-sync ruff check
+          uv run --no-sync ruff format --check
       - name: Test
         run: uv run --no-sync pytest -q

@@ -59,7 +59,8 @@ jobs:
     needs: [wheels, sources]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    environment: pypi
+    # PyPI does not accept the same environment for two projects that do not exist yet
+    environment: pypi-${{ matrix.package }}
     permissions:
       id-token: write
     strategy:

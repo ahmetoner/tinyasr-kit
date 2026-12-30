@@ -49,7 +49,12 @@ Both packages have the same version. Set it in both `pyproject.toml` files, then
 
 Before the first release, add a
 [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI for each
-package, with the workflow `release.yml` and the environment `pypi`.
+package:
+
+| PyPI project name  | Owner       | Repository    | Workflow      | Environment             |
+|--------------------|-------------|---------------|---------------|-------------------------|
+| `tinyasr-kit`      | `ahmetoner` | `tinyasr-kit` | `release.yml` | `pypi-tinyasr-kit`      |
+| `tinyasr-speakers` | `ahmetoner` | `tinyasr-kit` | `release.yml` | `pypi-tinyasr-speakers` |
 
 ## License
 

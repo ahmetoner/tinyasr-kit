@@ -44,6 +44,10 @@ artifacts = ["src/tinyasr_kit/*.so", "src/tinyasr_kit/*.dylib", "src/tinyasr_kit
 artifacts = ["native/Cargo.toml", "native/src/**", "native/include/**"]
 exclude = ["src/tinyasr_kit/*.so", "src/tinyasr_kit/*.dylib", "src/tinyasr_kit/*.dll", "native/target"]
 
+[tool.uv]
+# Also rebuild the library when the pinned TinyASR version changes
+cache-keys = [{ file = "pyproject.toml" }, { file = "hatch_build.py" }]
+
 [tool.cibuildwheel]
 # The wheel works with every Python version, so one build per platform is enough
 build = "cp313-*"
