@@ -1,0 +1,32 @@
+[project]
+name = "tinyasr-speakers"
+version = "0.1.0"
+description = "Offline transcripts that say who spoke, and in which language: speaker diarization for TinyASR"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENCE"]
+authors = [{ name = "Ahmet Öner" }]
+keywords = ["speaker-diarization", "diarization", "speech-recognition", "asr", "tinyasr", "transcription", "offline"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "tinyasr-kit (>=0.1.0,<0.2.0)",
+    "numpy (>=1.26)",
+    "sherpa-onnx (>=2.0.4,<3.0.0)",
+]
+
+[project.urls]
+Homepage = "https://github.com/ahmetoner/tinyasr-kit"
+Issues = "https://github.com/ahmetoner/tinyasr-kit/issues"
+
+[project.scripts]
+tinyasr-speakers = "tinyasr_speakers.cli:main"
+
+[build-system]
+requires = ["hatchling (>=1.27)"]
+build-backend = "hatchling.build"

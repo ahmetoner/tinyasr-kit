@@ -1,0 +1,18 @@
+__pycache__
+*.pyc
+*.egg-info
+dist
+wheelhouse
+.pytest_cache
+.ruff_cache
+.venv
+
+# The TinyASR sources and library that hatch_build.py fetches and builds
+/packages/tinyasr-kit/native/
+/packages/tinyasr-kit/src/tinyasr_kit/*.so
+/packages/tinyasr-kit/src/tinyasr_kit/*.dylib
+/packages/tinyasr-kit/src/tinyasr_kit/*.dll
+
+.DS_Store
+.idea
+.vscode

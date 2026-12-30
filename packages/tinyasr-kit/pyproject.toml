@@ -1,0 +1,59 @@
+[project]
+name = "tinyasr-kit"
+version = "0.1.0"
+description = "Fast offline speech recognition and language detection for 70+ languages on any CPU, based on TinyASR"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT AND Apache-2.0"
+license-files = ["LICENCE", "LICENSE-tinyasr"]
+authors = [{ name = "Ahmet Öner" }]
+keywords = ["speech-recognition", "speech-to-text", "asr", "tinyasr", "transcription", "subtitles", "offline"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "av (>=14.0)",
+    "numpy (>=1.26)",
+]
+
+[project.urls]
+Homepage = "https://github.com/ahmetoner/tinyasr-kit"
+Issues = "https://github.com/ahmetoner/tinyasr-kit/issues"
+
+[project.scripts]
+tinyasr-kit = "tinyasr_kit.cli:main"
+
+[build-system]
+requires = ["hatchling (>=1.27)"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tinyasr_kit"]
+artifacts = ["src/tinyasr_kit/*.so", "src/tinyasr_kit/*.dylib", "src/tinyasr_kit/*.dll"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["native/Cargo.toml", "native/src/**", "native/include/**"]
+exclude = ["src/tinyasr_kit/*.so", "src/tinyasr_kit/*.dylib", "src/tinyasr_kit/*.dll", "native/target"]
+
+[tool.cibuildwheel]
+# The wheel works with every Python version, so one build per platform is enough
+build = "cp313-*"
+skip = "*-musllinux_* *-win32 *-manylinux_i686"
+test-requires = "pytest"
+test-command = "pytest -q --import-mode=importlib {package}/tests"
+
+[tool.cibuildwheel.linux]
+before-all = "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+environment = { PATH = "$HOME/.cargo/bin:$PATH" }
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
